@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -68,6 +68,7 @@ npm run dev
 | 航行事件 | `incident_log` | 事件日志 | 事件类型、发生航段、涉事船舶 |
 | 卸货交接 | `discharge` | 卸货单 | 卸货港口、收货单位、实卸重量 |
 | 禁限航管理 | `season_ban` | 禁限航令 | 禁航河段、禁航原因、开始时间 |
+| 限航许可复核 | `ban_permit` | 限航复核保留单 | 航段名称、申请理由、复核环节 |
 
 ## 约定
 

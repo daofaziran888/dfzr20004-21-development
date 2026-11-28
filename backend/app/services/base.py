@@ -69,6 +69,10 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
+    def create_message(self, entry: dict[str, Any]) -> str:
+        """登记成功后的提示语；模块可覆盖（例如中断重试接回原申请）。"""
+        return f"{self.ENTITY}已登记"
+
     def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:

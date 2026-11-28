@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.voyage import VoyageService
 from app.store import store
 
 
@@ -58,6 +59,7 @@ def voyage_full_track(voyage_id: int) -> dict[str, Any]:
     toll_fees = _rows_by_field("toll_fee", "voyage_id", voyage_id)
     incident_logs = _rows_by_field("incident_log", "voyage_id", voyage_id)
     ais_tracks = _rows_by_field("ais_track", "voyage_id", voyage_id)
+    ban_permits = _rows_by_field("ban_permit", "voyage_id", voyage_id)
 
     # 水位和气象关联航线
     water_gauges = _rows_by_field("water_gauge", "route_id", route_id) if route_id else []
@@ -96,6 +98,8 @@ def voyage_full_track(voyage_id: int) -> dict[str, Any]:
         chain.append({"step": "气象预警", "module": "weather_alert", "data": item})
     for item in season_bans:
         chain.append({"step": "禁限航管理", "module": "season_ban", "data": item})
+    for item in ban_permits:
+        chain.append({"step": "限航许可复核", "module": "ban_permit", "data": item})
 
     return {
         "found": True,
@@ -232,4 +236,24 @@ def manifest_delivery_check(manifest_id: int) -> dict[str, Any]:
         "voyage": {"id": voyage.get("id"), "no": voyage.get("航次编号")} if voyage else None,
         "load_plans": load_plans,
         "discharges": discharges,
+    }
+
+
+# ── 航次限航复核核验 ─────────────────────────────────────────────────
+
+def voyage_permit_check(voyage_id: int) -> dict[str, Any]:
+    """排定航次前的限航复核核验：逐航段说明哪一段未获许可、哪一项仍在处理。"""
+    voyage = _find_one("voyage", voyage_id)
+    if not voyage:
+        return {"found": False, "voyage_id": voyage_id}
+
+    segments = VoyageService().permit_breakdown(voyage)
+    blocking = [s for s in segments if s["需要许可"] and s["许可状态"] != "已许可"]
+    return {
+        "found": True,
+        "voyage_id": voyage_id,
+        "航次编号": voyage.get("航次编号", "—"),
+        "schedulable": not blocking,
+        "segments": segments,
+        "blocking": blocking,
     }

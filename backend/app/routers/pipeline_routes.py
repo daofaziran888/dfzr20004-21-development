@@ -36,3 +36,9 @@ def route_safety(route_id: int):
 def manifest_delivery_check(manifest_id: int):
     """运单装卸核验：运单→航次→卸货交接。"""
     return pipeline.manifest_delivery_check(manifest_id)
+
+
+@router.get("/voyage/{voyage_id}/permit-check")
+def voyage_permit_check(voyage_id: int):
+    """航次限航复核核验：逐航段返回许可状态（未申请/办理中/可恢复办理/已许可）。"""
+    return pipeline.voyage_permit_check(voyage_id)

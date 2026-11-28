@@ -80,7 +80,7 @@
         <!-- 跨模块引用字段输入 -->
         <label v-for="ref in refFields" :key="ref" class="create-field">
           <span>{{ ref }}</span>
-          <input v-model="createValues[ref]" :data-testid="`create-${ref}`" :placeholder="`关联${ref}`" />
+          <input v-model="createValues[ref]" :data-testid="`create-${ref}`" :placeholder="refPlaceholder(ref)" />
         </label>
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
@@ -121,13 +121,16 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+// Pipeline 面板数据（动作执行成功后刷新）
+const pipelineData = ref<unknown>(null)
+const showPipeline = ref(false)
 
 // 跨模块引用字段（从模块配置读取）
 const refFieldMap: Record<string, string[]> = {
   vessel: [],
   crew: ['vessel_id'],
   route: [],
-  voyage: ['vessel_id', 'route_id'],
+  voyage: ['vessel_id', 'route_id', 'segments'],
   lock_booking: ['voyage_id'],
   cargo_manifest: ['voyage_id'],
   load_plan: ['voyage_id', 'cargo_manifest_id'],
@@ -142,8 +145,15 @@ const refFieldMap: Record<string, string[]> = {
   incident_log: ['voyage_id', 'route_id'],
   discharge: ['voyage_id', 'cargo_manifest_id'],
   season_ban: ['route_id'],
+  ban_permit: ['voyage_id', 'ban_id'],
 }
 const refFields = computed(() => refFieldMap[meta.key] ?? [])
+
+// 引用字段的输入提示：航段计划给 JSON 示例，其余按关联 id 处理
+function refPlaceholder(ref: string): string {
+  if (ref === 'segments') return '航段计划JSON：[{"航段":"甲航段","进入时间":"2026-11-28 10:00"}]'
+  return `关联${ref}`
+}
 
 // Pipeline 面板
 const pipelineLabels: Record<string, { label: string; path: string }> = {
